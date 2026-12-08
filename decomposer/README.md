@@ -82,7 +82,7 @@ in the Halo image), thinking off, one seed per call, graded with the same `polic
 
 ```bash
 PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model <model> \
-  --data <eval dataset> --split test_ood --no-thinking --seed 0 --out /tmp/decomposer_eval
+  --data <eval dataset> --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
 ```
 
 It writes `answers.jsonl` and `summary.json` and prints the headline as JSON: `mean_objective` (1 - L / L_cap under
