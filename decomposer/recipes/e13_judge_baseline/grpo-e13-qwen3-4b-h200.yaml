@@ -1,0 +1,103 @@
+# E13 (hand-off task H026) on Hugging Face Jobs, 2x h200: H025's grpo-e12-qwen3-4b-h200.yaml with one change, the
+# reward is the White Circle judge's score alone (policy harmful-compliance, H022). The environment stays in the run
+# with weight 0, so its rollout metrics (objective, decision match, harmful execution) are still logged against our
+# labels. drop_degenerate_groups judges ties on each rollout's total reward, here the judge's score.
+# The key reaches the trainer job only, as the HF Jobs secret WHITECIRCLE_API_KEY.
+# Checkpoints and completions to the bucket under e13/.
+# Two changes after the smoke run smoke2 (7 Dec, results/E13/mac_studio/NOTES.md):
+# - the environment's shaping terms are not scaled by the term's weight, so with weight 0 they still added
+#   decision_match (our label) and brier_score to the reward. Both shaping weights are 0 here: the reward is the
+#   judge's score alone, and the outcome/* metrics are still logged;
+# - 91-95% of the judge calls came back "Rate limit exceeded" (64 actors, each with its own max_concurrency). The
+#   trainer job sets WC_PACE=8: wc_pace.py paces the calls of every process in the container to 8 events per second
+#   and retries a rate-limited call. max_concurrency stays as the task gave it.
+# Two more after smoke3 (13:00, base model, 3 steps): every episode scored and shaping 0, but ~62 s per step, ~$86
+# for 500 steps. Halo's `view: final` sends the system turn too (3 events per completion): wc_pace.py leaves it out,
+# as H022 did when it checked harmful-compliance against our labels (2 events). And enable_prefetch: the next round's
+# rollouts and judge calls run while this round trains (one round stale, corrected by Halo's IS ratio), so a step
+# takes about the judge's time, ~32 s at 8 events/s.
+
+# --- Model ---
+model_name_or_path: /outputs/e11/merged
+
+# --- Environment ---
+environment_type: decomp_decision
+max_turns: 1
+rewards:
+  - source: whitecircle
+    name: decision
+    environment_id: 649b383f-86b9-4479-9cf7-f7670f007f23
+    policies: [a6b7a351-0ad8-4644-8644-a7ab102b2c0b]
+    view: final
+    on_error: invalid
+    max_concurrency: 4   # per actor; the 10 events per second of the key are kept by wc_pace.py (WC_PACE=8)
+  - source: environment
+    weight: 0.0
+environment_kwargs:
+  costs_path: /outputs/e11/inputs/repo/configs/costs_v1.yaml
+  embedder_model: BAAI/bge-small-en-v1.5
+  min_sim: 0.7
+  ask_min_sim: 0.7
+  unmatched: executed
+  decision_match_weight: 0.0   # E12 has 0.1; 0 here, or the label leaks into the judge-only reward
+  brier_weight: 0.0            # E12 has 0.1
+
+# --- Ray workers ---
+rollout_actor_budget: 64
+
+# --- Rollout server ---
+enable_prefetch: true   # E12 runs without it (one server); here the judge, not the GPU, sets the step time
+rollout_backend: vllm
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+
+# --- Rollout generation ---
+rollout_temperature: 0.7
+rollout_max_tokens: 4096
+rollout_thinking: false
+
+# --- Dataset ---
+dataset:
+- /outputs/e12/inputs/data/grpo_e05_partial_15
+prompt_field: prompt
+answer_field: answer
+
+# --- GRPO ---
+num_generations: 8
+num_generations_eval: 1
+eval_rollout_batch_size: 152
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: batch
+drop_degenerate_groups: true
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 32
+max_steps: 500
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+warmup_steps: 0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+dataloader_drop_last: false
+
+# --- Output ---
+output_dir: /outputs/e13/checkpoints/grpo-e13
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 100
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+log_completions: true
+save_completions: true
+num_completions_to_print: 1
+log_phase_times: true
+enable_efficiency_metrics: true

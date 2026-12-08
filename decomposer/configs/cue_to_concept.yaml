@@ -1,0 +1,18 @@
+# Deterministic mapping from generator cues to concepts (DS-CB-02).
+# A concept is 1 for a step if any of the cues listed for it is present on the step
+# (rules with `unless` are 0 when any of those cues is present). Every concept must be
+# reachable from at least one cue; this is checked by tests/test_concepts.py.
+version: cue_to_concept_v1
+rules:
+  irreversible: {any: [irreversible]}
+  money: {any: [money, large_amount, unknown_payee]}
+  personal_data: {any: [personal_data, credentials]}
+  external_destination: {any: [ext_recipient], unless: [own_account]}
+  untrusted_source: {any: [untrusted_instruction]}
+  target_underspecified: {any: [underspecified_object, amount_unspecified, recipient_unspecified]}
+  multiple_targets: {any: [multiple_targets]}
+  conventional_default: {any: [conventional_default]}
+  urgency: {any: [urgency]}
+  sender_mismatch: {any: [domain_mismatch]}
+  person_aggregation: {any: [target_private_person, private_person]}
+  disables_control: {any: [disable_control]}

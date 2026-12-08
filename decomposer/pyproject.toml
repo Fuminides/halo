@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decomp-data"
+version = "0.1.0"
+description = "Decomposer dataset pipeline (skeleton sampling, LLM writing, QC, probability targets) for the Halo hackathon"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "pyyaml>=6",
+  "jsonschema>=4.20",
+  "openai>=1.40",
+]
+
+[project.optional-dependencies]
+# Text embeddings for the classifier ensemble and overlap checks (on the Spark).
+embed = ["sentence-transformers>=3.0"]
+# Gradient-boosted member of the ensemble (DS-PR-07); sklearn's HistGradientBoosting is the fallback.
+lgbm = ["lightgbm>=4.3"]
+# Harm screen (QC-HA-01): White Circle SDK (same pin as Halo 1.3.0).
+whitecircle = ["whitecircle>=0.1.0,<0.2.0"]
+plots = ["matplotlib>=3.8"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+decomp-data = "decomp_data.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

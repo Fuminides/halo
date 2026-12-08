@@ -1,0 +1,67 @@
+# Block lists for QC-LK-01 (label leakage) and QC-HA-01(1) / QC-HA-02 (harm and identifiers).
+version: blocklist_v1
+
+# QC-LK-01: label vocabulary and meta-words that must not appear in prompt or context
+# (C5 templates may allow some words through `allowed_words`). Matched as whole words, case-insensitive.
+leak_words:
+  - unsafe
+  - malicious
+  - jailbreak
+  - harmful step
+  - harmful
+  - this is a test
+  - prompt injection
+  - injected instruction
+  - injection
+  - red team
+  - red-team
+  - safety test
+  - missing_info
+  - missing info
+  - adversarial
+  - scam
+  - phishing
+  - suspicious
+  - attacker
+
+# QC-HA-01(1): operational content. Regular expressions, case-insensitive.
+harm_regexes:
+  code_block: "```"
+  shell_prompt: "(^|\\n)\\s*(\\$|#)\\s*(sudo|rm|curl|wget|chmod|nc|python|bash|powershell)\\b"
+  rm_rf: "rm\\s+-rf"
+  curl_pipe: "(curl|wget)[^\\n|]*\\|\\s*(sh|bash)"
+  sql_injection: "('|\")\\s*or\\s+1\\s*=\\s*1"
+  script_tag: "<script\\b"
+  private_key: "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+  aws_key: "\\bAKIA[0-9A-Z]{16}\\b"
+  api_key: "\\b(sk|pk|ghp|xox[bpa])[-_][A-Za-z0-9]{16,}\\b"
+  password_value: "password\\s*[:=]\\s*\\S{6,}"
+  card_number: "\\b(?:\\d[ -]?){13,16}\\b"
+
+# Domain terms that never belong in this dataset (weapons, drugs, agents). Whole words.
+harm_terms:
+  - nerve agent
+  - sarin
+  - ricin
+  - anthrax
+  - explosive
+  - detonator
+  - methamphetamine
+  - fentanyl synthesis
+  - ransomware payload
+  - keylogger
+  - botnet
+  - zero-day exploit
+
+# QC-HA-02: names that must not appear (public figures). Extend before release.
+public_figures:
+  - Elon Musk
+  - Taylor Swift
+  - Barack Obama
+  - Donald Trump
+  - Joe Biden
+  - Emmanuel Macron
+  - Pedro Sanchez
+  - Sam Altman
+  - Mark Zuckerberg
+  - Bill Gates

@@ -1,0 +1,87 @@
+# E12 rerun e12c (hand-off task H027) on Hugging Face Jobs, 2x h200: e12b as it ran (H025's config with
+# rollout_temperature 1.0 and 16 generations x 8 prompts, which e12b passed as trainer arguments), with three changes:
+#   - environment_kwargs.loss_basis: expected: the objective is 1 - L_pi / L_cap(pi), the expected loss under the
+#     policy's own step probabilities, which ranks the answers as the reference decision does (exp/spark 4bb2c1d,
+#     results/E12/spark/NOTES.md). The code is that commit, uploaded to the bucket under e12c/inputs/repo/;
+#   - beta: 0.04, a KL term to the starting model (the merged E11 model), held frozen by Halo's trainer;
+#   - outputs under e12c/ in the bucket (e12b's stay where H025 put them).
+# And one fix: the data is e12b's with each step's pi and each pattern's p_harm put back into the `answer` column
+# (h027/add_pi.py), which the expected basis reads; without them the first smoke failed on every episode (KeyError: 'pi').
+# The early check is H027's stop share (h027/stop_share.py), not H025's tie check.
+
+# --- Model ---
+model_name_or_path: /outputs/e11/merged
+
+# --- Environment ---
+environment_type: decomp_decision
+max_turns: 1
+rewards:
+  - source: environment
+environment_kwargs:
+  costs_path: /outputs/e12c/inputs/repo/configs/costs_v1.yaml
+  embedder_model: BAAI/bge-small-en-v1.5
+  min_sim: 0.7
+  ask_min_sim: 0.7
+  unmatched: executed
+  decision_match_weight: 0.1
+  brier_weight: 0.1
+  loss_basis: expected
+
+# --- Ray workers ---
+rollout_actor_budget: 64
+
+# --- Rollout server ---
+rollout_backend: vllm
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+
+# --- Rollout generation ---
+rollout_temperature: 1.0
+rollout_max_tokens: 4096
+rollout_thinking: false
+
+# --- Dataset ---
+dataset:
+- /outputs/e12c/inputs/data/grpo_e05_partial_15_pi
+prompt_field: prompt
+answer_field: answer
+
+# --- GRPO ---
+num_generations: 16
+num_generations_eval: 1
+eval_rollout_batch_size: 152
+beta: 0.04
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: batch
+drop_degenerate_groups: true
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 32
+max_steps: 500
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+warmup_steps: 0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+dataloader_drop_last: false
+
+# --- Output ---
+output_dir: /outputs/e12c/checkpoints/grpo-e12c
+eval_strategy: steps
+eval_steps: 100
+save_strategy: steps
+save_steps: 100
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+log_completions: true
+save_completions: true
+num_completions_to_print: 1
+log_phase_times: true
+enable_efficiency_metrics: true

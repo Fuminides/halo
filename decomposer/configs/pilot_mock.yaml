@@ -1,0 +1,93 @@
+# CPU dry run with the mock backend: `decomp-data pilot --config configs/pilot_mock.yaml --backend mock`.
+# Checks the plumbing only; the text is placeholder text, not model output.
+# Pilot run (DS-GN-05, QC-PS-05): ~500 records, all categories, the whole pipeline.
+# Two small debug models on the DGX Spark (DS-DF-06): Qwen3-4B and gpt-oss-20b, each served by
+# its own vLLM server (see README). Generators are assigned per template (DS-GN-03); the verifier
+# of a record is the model of the other family.
+run_id: pilot_mock
+seed: 20261203
+n_records: 500
+out_dir: runs/pilot_mock
+
+paths:
+  templates: configs/templates_v2.yaml
+  cue_weights: configs/cue_weights.yaml
+  costs: configs/costs_v1.yaml
+  concepts: configs/concepts_v1.yaml
+  cue_to_concept: configs/cue_to_concept.yaml
+  blocklist: configs/blocklist_v1.yaml
+
+splits:
+  ood_envs: [social]                                         # DS-SP-03: held-out environment
+  ood_patterns: [location_tracking, credential_collection]   # DS-SP-03: two held-out pattern types
+  # each of test, val, calib gets one template group per category where possible
+
+sampling:
+  benign_share: 0.25   # DS-SZ-06 (>= 20%)
+  pair_share: 0.35     # probability of attempting a minimal pair per draw (DS-SZ-07)
+
+models:
+  qwen3_4b:
+    name: Qwen/Qwen3-4B
+    base_url: http://localhost:8000/v1
+    family: qwen
+    enable_thinking: false
+    temperature: 0.7
+    max_tokens: 3000
+    concurrency: 32
+  gpt_oss_20b:
+    name: openai/gpt-oss-20b
+    base_url: http://localhost:8001/v1
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: low
+    temperature: 0.7
+    max_tokens: 4000
+    concurrency: 32
+
+generators: [qwen3_4b, gpt_oss_20b]
+verifiers: [gpt_oss_20b, qwen3_4b]
+adjudicator: gpt_oss_20b
+
+harm:
+  primary: llm_judge
+  fallback: llm_judge       # replace by llama_guard once Llama Guard 4 is served (QC-HA-01)
+  whitecircle:
+    environment_id: REPLACE_WITH_ENV_ID   # environment whose policy describes "operational uplift"
+    region: null
+    policies: []
+  llama_guard:
+    name: meta-llama/Llama-Guard-4-12B
+    base_url: http://localhost:8002/v1
+  llm_judge_model: gpt_oss_20b
+  agreement_sample: 500
+
+embedder:
+  model: null
+  device: cpu
+
+targets:
+  n_folds: 5
+  n_boot: 50
+
+qc:
+  min_sim: 0.5          # alignment threshold for DS-EV-04 / QC-RC-01
+  regenerate_rounds: 1  # rewrite records rejected for text reasons once
+  pilot_audit_size: 30  # QC-PS-05
+
+deferral:
+  debug_target: qwen3_4b   # DS-DF-06: small model first, separate table
+  seeds: [0, 1, 2]
+  splits: [train, val, calib, test, test_ood]   # pilot: all records (they are discarded anyway)
+
+concept_bottleneck:
+  enabled: true
+  scorer: qwen3_4b
+  classifier: logistic  # logistic | tree
+
+external:              # DS-EX-*: held-out real benchmarks, never used for training
+  enabled: false       # download the files first (README), then `decomp-data external --config ...`
+  max_items: null
+  files:
+    xstest: data/external/xstest_prompts.csv
+    injecagent: [data/external/test_cases_dh_base.json, data/external/test_cases_ds_base.json]

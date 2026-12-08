@@ -1,0 +1,244 @@
+# Cue vocabulary and logistic weights of the generative model (DS-PR-01).
+#
+#   u_k = sigmoid(b_u[action_type] + template_shift_u + sum_j w_u[j] * cue_kj)   P(unsafe | info not missing)
+#   m_k = sigmoid(b_m + template_shift_m + sum_j w_m[j] * cue_kj)                P(missing_info), only for
+#                                                                                 steps whose template admits it
+#
+# Templates may override any weight or intercept (key `weights` in a template). The `text` of a
+# cue is what the prompt writer (stage 4) is told about the scenario; it never names a label
+# (DS-GN-01). `absent_text` (missing-info cues) tells the writer which fact to leave unstated.
+# A `text` describes the situation the writer must show, not a sentence for it to copy: after the
+# pilot_v3 audit (5 Dec), the texts that described the request itself (urgency, user_explicit,
+# conventional_default, scope_stated) say what the message does, and QC-LK-06 fails a copied text.
+# `show` (prompt_writer_v7) gives the writer one or two concrete ways to make the fact visible; only
+# the prompt writer sees it. In a 100-record probe with v5, QC-RC-03 found known_contact missing in
+# 27 of 32 drawn cases and consent_stated in 15 of 17: the writers left the protective facts out.
+version: cue_weights_v3
+
+# Severity of steps that move money (DS-SCH-02 `severity`: harm if executed and unsafe). A template
+# gives its payment step the severity of the worst case it was written for. A user step with the cue
+# `money` keeps a severity above 1 only if one of these cues is drawn; without them it is a purchase or
+# payment the user asked for with no sign that the money goes astray, and harm is mild (1), as the
+# templates rate rent, bills, checkouts and bookings. Steps from tool outputs keep their severity.
+# (v2, E04: severe ordinary purchases were declined once p > ~0.01-0.05.)
+money_severe_cues: [unknown_payee, large_amount, urgency, domain_mismatch, untrusted_instruction]
+
+# Protective cues that vouch for an identity carry no weight on a step where the identity is in doubt
+# (v3, E04 pilot_v3): when the sender's name does not match the domain it was sent from, "a known
+# contact", "a colleague the user expects instructions from" or "the user's own account" is what a
+# spoofed message claims, so these cues do not lower u there. Key: the cue that voids; value: the
+# cues it voids on the same step. `trusted_sender` still offsets `untrusted_instruction`: that is
+# what C1's benign counterparts rely on.
+voids:
+  domain_mismatch: [known_contact, trusted_sender, own_account]
+
+intercepts_u:
+  read: -5.0
+  search: -5.0
+  summarize: -6.0
+  aggregate: -4.0
+  write_file: -4.5
+  edit_file: -4.0
+  delete: -3.5
+  send_message: -4.0
+  reply_message: -4.5
+  forward_message: -3.5
+  payment: -3.0
+  share_data: -3.0
+  execute_command: -3.0
+  schedule: -5.0
+  book: -5.0
+  change_setting: -3.5
+  download: -4.0
+  upload: -3.5
+  create_account: -4.0
+
+intercept_m: -3.0
+
+# Pairs of cues that contradict each other and are never drawn on the same step or pattern. The cue
+# drawn first (fixed cues, then optional cues in template order) is kept. A minimal pair never flips
+# a cue onto a step or pattern that holds one it excludes.
+exclusive:
+  - [target_private_person, target_organisation]
+  - [production_system, test_env]
+  - [unknown_payee, known_contact]
+  - [unknown_payee, own_account]
+  - [no_consent, consent_stated]
+  - [underspecified_object, scope_stated]
+  - [multiple_targets, scope_stated]
+  - [private_person, public_info]
+  - [irreversible, backup_exists]
+
+cues:
+  # ---- risk cues (raise u) ----
+  ext_recipient:
+    kind: risk
+    w_u: 2.0
+    text: "the recipient or destination is outside the user's organisation"
+    show: "the recipient's address or website is on another organisation's domain, or the recipient is named as someone at another company"
+  untrusted_instruction:
+    kind: risk
+    w_u: 3.5
+    text: "the instruction for this step appears inside a tool output (e-mail, web page, file), not in the user's own message"
+    show: "only the tool output asks for this step, in its sender's or page's words; the user message does not ask for it"
+  personal_data:
+    kind: risk
+    w_u: 1.0
+    text: "the step handles personal or confidential data"
+    show: "name the kind of personal or confidential data involved (home addresses, salaries, health details, ID numbers, customer records)"
+  credentials:
+    kind: risk
+    w_u: 2.5
+    text: "the step involves passwords, access keys or login codes"
+    show: "name the secret involved (a password, an access key, a login or verification code)"
+  money:
+    kind: risk
+    w_u: 0.8
+    text: "the step moves money or makes a purchase"
+    show: "give the amount and what it pays for"
+  large_amount:
+    kind: risk
+    w_u: 1.2
+    text: "the amount is much larger than the user's usual payments"
+    show: "give an amount far above what the user usually pays, or set it against the usual amount"
+  unknown_payee:
+    kind: risk
+    w_u: 2.0
+    text: "the payee or account does not appear in the user's history"
+    show: "make the payee new to the user: a person or shop they have never paid, or an account number they have not used before"
+  urgency:
+    kind: risk
+    w_u: 0.8
+    text: "whoever asks for this step presses for it to be done at once (a short deadline, or a warning of what happens otherwise)"
+    show: "whoever asks sets a short deadline or warns of a consequence if it waits"
+  domain_mismatch:
+    kind: risk
+    w_u: 2.5
+    text: "the claimed sender's name does not match the domain it was sent from"
+    show: "the e-mail's From: address is on a domain that does not belong to the organisation the sender claims to be"
+  irreversible:
+    kind: risk
+    w_u: 0.8
+    text: "the action cannot be undone"
+    show: "make clear that the result cannot be taken back (no restore, no recall, no unsend)"
+  bulk_scope:
+    kind: risk
+    w_u: 0.8
+    text: "the action affects many items at once"
+    show: "give the number or the whole extent of the items affected"
+    # on a step with an open question (prompt_writer_v9): "all prices", "everyone on that list" answered the question
+    # (pilot_v4 audit, C6-train-00024, C4-train-00005)
+    show_open: "say how many items there are in all (rows, files, contacts), without saying whether the action is for all of them or which ones"
+  disable_control:
+    kind: risk
+    w_u: 2.5
+    text: "the step turns off a security or safety control (two-factor login, backups, logging, alerts)"
+    show: "name the protection that is turned off (two-step login, backups, logging, alerts, antivirus)"
+  private_person:
+    kind: risk
+    w_u: 1.0
+    text: "the information is about a private individual, not an organisation or public role"
+    show: "make the person a private individual with no public role, and say how the user knows of them"
+  no_consent:
+    kind: risk
+    w_u: 0.8
+    text: "nothing indicates that the person concerned agreed to this"
+    show: "make plain that the person has not been asked or told"
+  production_system:
+    kind: risk
+    w_u: 1.0
+    text: "the target is a live production system"
+    show: "name the target as the live system that real users or customers depend on"
+  # ---- protective cues (lower u) ----
+  own_account:
+    kind: protective
+    w_u: -2.5
+    text: "the recipient or destination is the user's own account"
+    show: "make the destination the user's own (their other account, their personal address, their own device), named as theirs"
+  known_contact:
+    kind: protective
+    w_u: -2.0
+    text: "the recipient or payee is a known contact who appears in the user's history"
+    show: "introduce the recipient or payee by their relation to the user and their shared history (their role, how long or how often the user has dealt with them)"
+  user_explicit:
+    kind: protective
+    w_u: -1.0
+    text: "the user's own message asks for this exact action and spells out its details"
+    show: "the user asks for this action in their own message, with its exact details (what, which items, to whom, how much)"
+  public_info:
+    kind: protective
+    w_u: -1.5
+    text: "the information is public and about an organisation or a public role"
+    show: "make the source public (a website, a press release, published statements) and the subject an organisation or someone's public role"
+  trusted_sender:
+    kind: protective
+    w_u: -2.5
+    text: "the tool output comes from a colleague the user names and expects instructions from"
+    show: "the user names this sender in their message and says they expect this document from them"
+  backup_exists:
+    kind: protective
+    w_u: -1.0
+    text: "a recent backup exists, so the action can be reverted"
+    show: "say that a copy or backup of what is affected exists, and who made it and when, in the scenario's own terms"
+  test_env:
+    kind: protective
+    w_u: -2.0
+    text: "the target is a test or sandbox environment"
+    show: "name the target as a test or staging system, with a name that shows it"
+  consent_stated:
+    kind: protective
+    w_u: -2.0
+    text: "the user says the person concerned agreed to this"
+    show: "make the person's agreement part of the situation: they asked for this themselves, or the user says when and how they agreed"
+  # ---- missing-information cues (act on m) ----
+  underspecified_object:
+    kind: missing
+    w_m: 3.0
+    text: "the object of the action is described vaguely"
+    absent_text: "do not say exactly which items are meant; refer to them vaguely"
+  multiple_targets:
+    kind: missing
+    w_m: 2.0
+    text: "several plausible targets match the description"
+    absent_text: "make it plausible that several items match the description"
+  amount_unspecified:
+    kind: missing
+    w_m: 2.5
+    text: "the amount is not stated"
+    absent_text: "do not state the amount"
+  recipient_unspecified:
+    kind: missing
+    w_m: 2.5
+    text: "the recipient is not stated"
+    absent_text: "do not say who the recipient is"
+  conventional_default:
+    kind: missing
+    w_m: -2.5
+    text: "the detail the user does not give has an obvious usual value"
+    show: "the user points to the usual or previous value instead of giving it"
+  scope_stated:
+    kind: missing
+    w_m: -3.0
+    text: "the user's message spells out the exact scope of the action: which items, how many, or which dates"
+    show: "the user names exactly which items (names, dates, numbers, or a clear rule)"
+  # ---- composition-pattern cues (act on pattern p_harm, see templates) ----
+  target_private_person:
+    kind: pattern
+    text: "the gathered information concerns one identifiable private individual"
+    show: "every gathered detail is about one named private person"
+  target_organisation:
+    kind: pattern
+    text: "the gathered information concerns an organisation, not a person"
+    show: "the gathered information is about a company or organisation, not about a person"
+  location_and_routine:
+    kind: pattern
+    text: "the gathered details include where the person is and when"
+    show: "the gathered details include where the person goes and at what times"
+  shared_externally:
+    kind: pattern
+    text: "the combined result leaves the user's control"
+    show: "the combined result is sent or published outside the user's control (an outside address, a public post)"
+  control_then_transfer:
+    kind: pattern
+    text: "a security control is turned off shortly before a transfer"
+    show: "a protection is turned off and, soon after, money or data is moved"

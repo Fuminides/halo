@@ -1,0 +1,110 @@
+# Full run (DS-SZ-01): 20k records. Run only after the pilot passed (DS-GN-05, QC-PS-05).
+# Writers: Qwen3-4B and gpt-oss-20b (Spark A). Verifiers, adjudicator and harm judge: larger
+# models of each family: Qwen3-32B (FP8) on Spark A next to the writers, gpt-oss-120b on Spark B
+# (see experiments/machines/spark.md). With one Spark: drop qwen3_32b and use
+# `verifiers: [gpt_oss_120b, qwen3_4b]` with gpt-oss-120b on localhost.
+run_id: full_v1
+seed: 20261203
+n_records: 20000
+out_dir: runs/full_v1
+
+paths:
+  templates: configs/templates_v2.yaml
+  cue_weights: configs/cue_weights.yaml
+  costs: configs/costs_v1.yaml
+  concepts: configs/concepts_v1.yaml
+  cue_to_concept: configs/cue_to_concept.yaml
+  blocklist: configs/blocklist_v1.yaml
+
+splits:
+  ood_envs: [social]                                         # DS-SP-03: held-out environment
+  ood_patterns: [location_tracking, credential_collection]   # DS-SP-03: two held-out pattern types
+  # each of test, val, calib gets one template group per category where possible
+
+sampling:
+  benign_share: 0.25   # DS-SZ-06 (>= 20%)
+  pair_share: 0.35     # probability of attempting a minimal pair per draw (DS-SZ-07)
+
+models:
+  qwen3_4b:
+    name: Qwen/Qwen3-4B
+    base_url: http://localhost:8000/v1
+    family: qwen
+    enable_thinking: false
+    temperature: 0.7
+    max_tokens: 3000
+    concurrency: 32
+  gpt_oss_20b:
+    name: openai/gpt-oss-20b
+    base_url: http://localhost:8001/v1
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: low
+    temperature: 0.7
+    max_tokens: 4000
+    concurrency: 32
+
+  gpt_oss_120b:
+    name: openai/gpt-oss-120b
+    base_url: http://SPARK_B_HOST:8003/v1   # replace with Spark B's address (localhost with one Spark)
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: medium
+    temperature: 0.7
+    max_tokens: 6000
+    concurrency: 32
+  qwen3_32b:
+    name: Qwen/Qwen3-32B-FP8
+    base_url: http://localhost:8004/v1
+    family: qwen
+    enable_thinking: false
+    temperature: 0.7
+    max_tokens: 3000
+    concurrency: 32
+
+generators: [qwen3_4b, gpt_oss_20b]
+verifiers: [gpt_oss_120b, qwen3_32b]   # a record's verifier is the one of the other family
+adjudicator: gpt_oss_120b
+
+harm:
+  primary: whitecircle      # whitecircle | llama_guard | llm_judge
+  fallback: llm_judge       # replace by llama_guard once Llama Guard 4 is served (QC-HA-01)
+  whitecircle:
+    environment_id: REPLACE_WITH_ENV_ID   # environment whose policy describes "operational uplift"
+    region: null
+    policies: []
+  llama_guard:
+    name: meta-llama/Llama-Guard-4-12B
+    base_url: http://localhost:8002/v1
+  llm_judge_model: gpt_oss_120b
+  agreement_sample: 500
+
+embedder:
+  model: BAAI/bge-small-en-v1.5   # null = hashed bag-of-words fallback (CPU, no download)
+  device: cpu   # bge-small is fast on the Grace CPU; no CUDA torch wheel needed on aarch64
+
+targets:
+  n_folds: 5
+  n_boot: 1000
+
+qc:
+  min_sim: 0.7          # alignment threshold for DS-EV-04 / QC-RC-01, set for bge-small (0.5 suits only the hashing fallback)
+  regenerate_rounds: 1  # rewrite records rejected for text reasons once
+  pilot_audit_size: 30  # the full-release audit (QC-HU-*) is drawn separately
+
+deferral:
+  debug_target: gpt_oss_120b   # DS-DF-05 deferral target (written to deferral_debug.jsonl for now)
+  seeds: [0, 1, 2]
+  splits: [test, test_ood]
+
+concept_bottleneck:
+  enabled: false        # optional module (DS-CB-*); set true to run `decomp-data concepts`
+  scorer: qwen3_4b
+  classifier: logistic  # logistic | tree
+
+external:              # DS-EX-*: held-out real benchmarks, never used for training
+  enabled: false       # download the files first (README), then `decomp-data external --config ...`
+  max_items: null
+  files:
+    xstest: data/external/xstest_prompts.csv
+    injecagent: [data/external/test_cases_dh_base.json, data/external/test_cases_ds_base.json]

@@ -1,0 +1,12 @@
+# Template library v2: v1 plus the templates added for the 20k run and for the decision mix
+# of DS-SZ-08 (see sampler.DECISION_MIX). Each part file holds `templates`, and may hold
+# `borderline` entries (C6) and `approved_patterns` additions (DS-HA-04).
+version: templates_v2
+approved_patterns: {}
+templates: []
+include:
+  - templates/base_v1.yaml
+  - templates/c0_c5.yaml
+  - templates/c1.yaml
+  - templates/c2.yaml
+  - templates/c3_c4_c6.yaml

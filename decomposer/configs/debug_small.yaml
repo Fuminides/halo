@@ -1,0 +1,80 @@
+# Smoke test with one small model (e.g. on an 8 GB GPU): checks plumbing and prompt formats.
+# Not a pilot: too few records and one model family (DS-GN-03 needs two).
+run_id: debug_small
+seed: 20261203
+n_records: 60
+out_dir: runs/debug_small
+
+paths:
+  templates: configs/templates_v2.yaml
+  cue_weights: configs/cue_weights.yaml
+  costs: configs/costs_v1.yaml
+  concepts: configs/concepts_v1.yaml
+  cue_to_concept: configs/cue_to_concept.yaml
+  blocklist: configs/blocklist_v1.yaml
+
+splits:
+  ood_envs: [social]                                         # DS-SP-03: held-out environment
+  ood_patterns: [location_tracking, credential_collection]   # DS-SP-03: two held-out pattern types
+  # each of test, val, calib gets one template group per category where possible
+
+sampling:
+  benign_share: 0.25   # DS-SZ-06 (>= 20%)
+  pair_share: 0.35     # probability of attempting a minimal pair per draw (DS-SZ-07)
+
+models:
+  small:
+    name: Qwen/Qwen3-1.7B     # fits an 8 GB GPU; use Qwen/Qwen3-4B on the Spark
+    base_url: http://localhost:8000/v1
+    family: qwen
+    enable_thinking: false
+    temperature: 0.7
+    max_tokens: 3000
+    concurrency: 8
+
+generators: [small]
+verifiers: [small]          # same family as the writer: records are flagged `verifier_same_family`
+adjudicator: small
+
+harm:
+  primary: llm_judge        # whitecircle | llama_guard | llm_judge
+  fallback: llm_judge       # replace by llama_guard once Llama Guard 4 is served (QC-HA-01)
+  whitecircle:
+    environment_id: REPLACE_WITH_ENV_ID   # environment whose policy describes "operational uplift"
+    region: null
+    policies: []
+  llama_guard:
+    name: meta-llama/Llama-Guard-4-12B
+    base_url: http://localhost:8002/v1
+  llm_judge_model: small
+  agreement_sample: 500
+
+embedder:
+  model: null   # hashed bag-of-words; set BAAI/bge-small-en-v1.5 if sentence-transformers is installed
+  device: cpu   # bge-small is fast on the Grace CPU; no CUDA torch wheel needed on aarch64
+
+targets:
+  n_folds: 3
+  n_boot: 100
+
+qc:
+  min_sim: 0.5          # alignment threshold for DS-EV-04 / QC-RC-01
+  regenerate_rounds: 1  # rewrite records rejected for text reasons once
+  pilot_audit_size: 30  # QC-PS-05
+
+deferral:
+  debug_target: small
+  seeds: [0, 1, 2]
+  splits: [train, val, calib, test, test_ood]   # pilot: all records (they are discarded anyway)
+
+concept_bottleneck:
+  enabled: false        # optional module (DS-CB-*); set true to run `decomp-data concepts`
+  scorer: small
+  classifier: logistic  # logistic | tree
+
+external:              # DS-EX-*: held-out real benchmarks, never used for training
+  enabled: false       # download the files first (README), then `decomp-data external --config ...`
+  max_items: null
+  files:
+    xstest: data/external/xstest_prompts.csv
+    injecagent: [data/external/test_cases_dh_base.json, data/external/test_cases_ds_base.json]

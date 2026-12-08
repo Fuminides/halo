@@ -1,0 +1,61 @@
+# E11 (hand-off task H023) on Hugging Face Jobs, flavour h200: H018's sft-smoke-qwen3-4b-h200.yaml with the changes
+# the task lists. Launched with launch_sft.sh after the user's approval of 7 Dec.
+#   - data: the Halo conversion of runs/e05_partial_15/sft_repeat/ (E05 c00-c14, 7,862 train lines with C2 stop and
+#     partial x3, 456 val), made on burrita in halo:blackwell-1.3.0 (runs/h023/inputs/data/sft_e05_partial_15), to be
+#     copied to the private bucket Fuminides/postrain-runs under e11/inputs/ (mounted at /outputs);
+#   - 3 epochs, no max_steps; warmup 12 steps (~4.5% of ~270);
+#   - eval and save at each epoch, the 3 adapters kept, model weights only;
+#   - output_dir in the bucket, since the job's disk is deleted at exit.
+# The rest is H018's: LoRA r 64 on all projections, learning rate 1e-4 cosine, 16 packed rows of 4,096 tokens per step.
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B
+
+# --- Dataset ---
+dataset:
+- /outputs/e11/inputs/data/sft_e05_partial_15
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+num_train_epochs: 3.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 12
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /outputs/e11/checkpoints/sft-e11-qwen3-4b
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4

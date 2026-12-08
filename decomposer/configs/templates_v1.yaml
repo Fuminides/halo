@@ -1,0 +1,6 @@
+# Template library v1: the original 35 templates (used by the unit tests).
+version: templates_v1
+approved_patterns: {}
+templates: []
+include:
+  - templates/base_v1.yaml
