@@ -7,6 +7,7 @@ name = "decomp-data"
 version = "0.1.0"
 description = "Decomposer dataset pipeline (skeleton sampling, LLM writing, QC, probability targets) for the Halo hackathon"
 requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
 dependencies = [
   "numpy>=1.26",
   "scipy>=1.11",

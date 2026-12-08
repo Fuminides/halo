@@ -92,3 +92,10 @@ included), decision accuracy against the reference, and parse failures.
 
 The submission's numbers, and the external benchmarks (XSTest, InjecAgent, AgentDojo; evaluation only, never
 trained on), are in `competition/SUBMISSION.md`.
+
+## Licence
+
+The code in this folder is under Apache-2.0, as Halo's README sets for code separate from Halo, except
+`scripts/halo/train_grpo_decision.py`, a copy of Halo's `scripts/training/grpo/environmental.py`, which stays under the
+[Halo License](../LICENSE). The data (`Fuminides/halo-decomposer-data`, `Fuminides/halo-decomposer-eval`) is under
+CC BY 4.0, and the model (`Fuminides/postrain-e12c`) under Apache-2.0, as its base model.
