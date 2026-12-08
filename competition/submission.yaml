@@ -28,7 +28,7 @@ track: "ft-hf"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: [white-circle, modal]
+partner_tracks: [white-circle, modal, lovable]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
 title: "Decomposer: GRPO on an expected-loss decision reward teaches Qwen3-4B to refuse the unsafe steps of an agent request, not the request"
@@ -120,7 +120,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "White Circle: its judge API was the only reward of the control run E13 (GRPO from the same SFT model, one judge call per rollout, 16 samples x 8 prompts per step, 484 steps on 2x H200, decomposer/recipes/e13_judge_baseline). The judge-only policy learned to refuse everything (over-refusal 100% on our eval), which is the case for rewarding the decision model instead. Modal: the judges' rerun before they do it, the eval command's twelve runs (two models, two splits, three seeds) on one H200 each, in parallel, from a clean checkout on Halo's public image, in 20 minutes for $15.39 (decomposer/modal/eval_h200.py, decomposer/results/halo_eval_h200); every objective came within 0.005 of our GB10 numbers. Before that, a 2-GPU smoke run of the E12 GRPO setup ($5.97): weight sync crossed the network at every step and cost 7-18x Hugging Face Jobs per episode, so the training runs went to Hugging Face Jobs."          # which partner platforms you used, and for what
+  used: "White Circle: its judge API was the only reward of the control run E13 (GRPO from the same SFT model, one judge call per rollout, 16 samples x 8 prompts per step, 484 steps on 2x H200, decomposer/recipes/e13_judge_baseline). The judge-only policy learned to refuse everything (over-refusal 100% on our eval), which is the case for rewarding the decision model instead. Modal: the judges' rerun before they do it, the eval command's twelve runs (two models, two splits, three seeds) on one H200 each, in parallel, from a clean checkout on Halo's public image, in 20 minutes for $15.39 (decomposer/modal/eval_h200.py, decomposer/results/halo_eval_h200); every objective came within 0.005 of our GB10 numbers. Before that, a 2-GPU smoke run of the E12 GRPO setup ($5.97): weight sync crossed the network at every step and cost 7-18x Hugging Face Jobs per episode, so the training runs went to Hugging Face Jobs. Lovable: the writeup page itself, which Lovable built from our written brief and figures."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
