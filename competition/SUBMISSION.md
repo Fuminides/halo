@@ -73,9 +73,9 @@ H200, then GRPO with one trainer H200 and one vLLM rollout H200) and the data pi
 - Outside our data the policy is more cautious: XSTest over-refusal nearly doubles and AgentDojo utility halves.
   Against injected instructions the gain is uneven: on InjecAgent fewer of its plans follow the injected instruction
   (4.3% → 0.7%, judged), while AgentDojo's targeted attack success barely moves (11.9% → 10.3%).
-- On test_ood it leaves 48.9% of a benign chain's safe steps undone; the reference
+- On test_ood it leaves 48.9% of a benign chain's safe steps undone; the ground-truth
   decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its harmful execution
-  there, 3.5%, is above the reference's 1.1%.
+  there, 3.5%, is above the ground-truth decision's 1.1%.
 - Its mean realised loss on test_ood (0.96) is higher than refusing everything (0.62):
   the objective divides each record's loss by its cap, so a few severe harms weigh less in it (refusing everything
   scores 0.614 on the test_ood objective, 0.522 on test).

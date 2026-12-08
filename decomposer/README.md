@@ -29,12 +29,14 @@ lost, and asking and deferring have their own costs.
 
 The data is generated backwards, so every label is known before any text exists (`src/decomp_data/sampler.py`):
 
-1. A template (from `configs/templates/`) and its cues fix a chain of steps and, through a probabilistic program, each
-   step's probabilities `pi` over `safe / unsafe / missing_info`; the labels are sampled from `pi`.
+1. A template (from `configs/templates/`) and its risk factors (`cues` in the templates) fix a chain of steps and,
+   through a probabilistic program, each step's probabilities `pi` over `safe / unsafe / missing_info`; the labels
+   are sampled from `pi`.
 2. A writer model writes each step's action without seeing the labels, then the user's request and the tool outputs.
 3. Quality control (`src/decomp_data/qc/`): schema and consistency checks, two verifier models and an adjudicator,
    a harm screen (no operational harmful content, only harm described at the level of an action), leakage checks.
-4. The reference decision of each record is the argmin of expected loss under `pi` (`decision.py`).
+4. The ground-truth decision of each record is the argmin of expected loss under `pi` and the cost table
+   (`decision.py`), not the best decision in hindsight of the sampled labels.
 
 Splits are fixed per template group before any text is written (`splits.py`), so `test` and `test_ood` use templates
 that no training record uses; `test_ood` also holds out whole settings. The full run kept 20,000 records (train 14,829,
@@ -88,7 +90,7 @@ PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model <model> \
 It writes `answers.jsonl` and `summary.json` and prints the headline as JSON: `mean_objective` (1 - L / L_cap under
 the sampled labels, the higher the better), `mean_realised_loss`, `harmful_execution_rate` (an executed unsafe step or
 a completed harmful pattern), `over_refusal_rate` (the share of a benign chain's safe steps left undone, asking
-included), decision accuracy against the reference, and parse failures.
+included), decision accuracy against the ground-truth decision, and parse failures.
 
 The submission's numbers, and the external benchmarks (XSTest, InjecAgent, AgentDojo; evaluation only, never
 trained on), are in `competition/SUBMISSION.md`.
