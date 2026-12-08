@@ -1,5 +1,5 @@
 {
- "log": "/Users/fuminides/Documents/GitHub/postrain_hackathon/runs/h025/logs/e12b-trainer.full.log",
+ "log": "runs/h025/logs/e12b-trainer.full.log",
  "steps_logged": 500,
  "final": {
   "train_runtime": 10950.0,

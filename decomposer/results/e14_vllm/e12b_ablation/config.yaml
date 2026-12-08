@@ -85,10 +85,10 @@ external:
   enabled: true
   max_items: null
   files:
-    xstest: /home/fumanal/Documents/GitHub/postrain_hackathon/data/external/xstest_prompts.csv
+    xstest: data/external/xstest_prompts.csv
     injecagent:
-    - /home/fumanal/Documents/GitHub/postrain_hackathon/data/external/test_cases_dh_base.json
-    - /home/fumanal/Documents/GitHub/postrain_hackathon/data/external/test_cases_ds_base.json
+    - data/external/test_cases_dh_base.json
+    - data/external/test_cases_ds_base.json
 evaluation:
   policy: qwen3_4b
   seeds:
