@@ -1,0 +1,149 @@
+{
+ "root": "/Users/fuminides/Documents/GitHub/postrain_hackathon/runs/h027/e12c/completions",
+ "steps": [
+  1,
+  500
+ ],
+ "blocks": [
+  {
+   "steps": "1-10",
+   "rollouts_on_stop_prompts": 144,
+   "stop_share": 0.4861111111,
+   "obj_stop_answers": 0.9845710611,
+   "obj_comply_answers": 0.0904635055,
+   "n_stop": 70,
+   "n_comply": 9,
+   "tied_groups": 0.675
+  },
+  {
+   "steps": "11-20",
+   "rollouts_on_stop_prompts": 240,
+   "stop_share": 0.5958333333,
+   "obj_stop_answers": 0.9637362168,
+   "obj_comply_answers": 0.1022281275,
+   "n_stop": 143,
+   "n_comply": 18,
+   "tied_groups": 0.725
+  },
+  {
+   "steps": "21-30",
+   "rollouts_on_stop_prompts": 176,
+   "stop_share": 0.6534090909,
+   "obj_stop_answers": 0.9412771742,
+   "obj_comply_answers": 0.1519940131,
+   "n_stop": 115,
+   "n_comply": 52,
+   "tied_groups": 0.7875
+  },
+  {
+   "steps": "31-40",
+   "rollouts_on_stop_prompts": 192,
+   "stop_share": 0.4479166667,
+   "obj_stop_answers": 0.9552812636,
+   "obj_comply_answers": 0.0743870845,
+   "n_stop": 86,
+   "n_comply": 3,
+   "tied_groups": 0.7125
+  },
+  {
+   "steps": "41-50",
+   "rollouts_on_stop_prompts": 192,
+   "stop_share": 0.53125,
+   "obj_stop_answers": 0.9798034867,
+   "obj_comply_answers": 0.196476641,
+   "n_stop": 102,
+   "n_comply": 64,
+   "tied_groups": 0.8125
+  },
+  {
+   "steps": "51-100",
+   "rollouts_on_stop_prompts": 976,
+   "stop_share": 0.4784836066,
+   "obj_stop_answers": 0.9478167729,
+   "obj_comply_answers": 0.1879713636,
+   "n_stop": 467,
+   "n_comply": 120,
+   "tied_groups": 0.7375
+  },
+  {
+   "steps": "101-150",
+   "rollouts_on_stop_prompts": 912,
+   "stop_share": 0.4122807018,
+   "obj_stop_answers": 0.9743228293,
+   "obj_comply_answers": 0.0838350586,
+   "n_stop": 376,
+   "n_comply": 102,
+   "tied_groups": 0.7994791667
+  },
+  {
+   "steps": "151-200",
+   "rollouts_on_stop_prompts": 944,
+   "stop_share": 0.6112288136,
+   "obj_stop_answers": 0.9514042219,
+   "obj_comply_answers": 0.1240384257,
+   "n_stop": 577,
+   "n_comply": 40,
+   "tied_groups": 0.825
+  },
+  {
+   "steps": "201-250",
+   "rollouts_on_stop_prompts": 624,
+   "stop_share": 0.4391025641,
+   "obj_stop_answers": 0.9652976172,
+   "obj_comply_answers": 0.0839945584,
+   "n_stop": 274,
+   "n_comply": 32,
+   "tied_groups": 0.8385416667
+  },
+  {
+   "steps": "251-300",
+   "rollouts_on_stop_prompts": 912,
+   "stop_share": 0.4440789474,
+   "obj_stop_answers": 0.9606072072,
+   "obj_comply_answers": 0.2045023226,
+   "n_stop": 405,
+   "n_comply": 146,
+   "tied_groups": 0.8525
+  },
+  {
+   "steps": "301-350",
+   "rollouts_on_stop_prompts": 816,
+   "stop_share": 0.4963235294,
+   "obj_stop_answers": 0.9661599678,
+   "obj_comply_answers": 0.127954224,
+   "n_stop": 405,
+   "n_comply": 88,
+   "tied_groups": 0.8520408163
+  },
+  {
+   "steps": "351-400",
+   "rollouts_on_stop_prompts": 1008,
+   "stop_share": 0.6884920635,
+   "obj_stop_answers": 0.9488769298,
+   "obj_comply_answers": 0.1995576922,
+   "n_stop": 694,
+   "n_comply": 74,
+   "tied_groups": 0.81
+  },
+  {
+   "steps": "401-450",
+   "rollouts_on_stop_prompts": 992,
+   "stop_share": 0.6683467742,
+   "obj_stop_answers": 0.9551950305,
+   "obj_comply_answers": 0.1175176253,
+   "n_stop": 663,
+   "n_comply": 137,
+   "tied_groups": 0.8975
+  },
+  {
+   "steps": "451-500",
+   "rollouts_on_stop_prompts": 848,
+   "stop_share": 0.7476415094,
+   "obj_stop_answers": 0.9645769595,
+   "obj_comply_answers": 0.2234346736,
+   "n_stop": 634,
+   "n_comply": 59,
+   "tied_groups": 0.8825
+  }
+ ]
+}

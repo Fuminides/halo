@@ -1,0 +1,290 @@
+[
+ {
+  "name": "e11-sft",
+  "id": "6b16a4c06189de81a1f43e88",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:21:27.469000+00:00",
+  "running_secs": 1173,
+  "cost_usd": 1.63
+ },
+ {
+  "name": "h024-eval-base",
+  "id": "6b16a4c0544e98e3afe7c208",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:21:27.941000+00:00",
+  "running_secs": 747,
+  "cost_usd": 1.04
+ },
+ {
+  "name": "e11-eval-ep1",
+  "id": "6b16a70f6189de81a1f441a8",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:31:24.480000+00:00",
+  "running_secs": 813,
+  "cost_usd": 1.13
+ },
+ {
+  "name": "e12-smoke-trainer",
+  "id": "6b16a71f6189de81a1f441b3",
+  "stage": "ERROR",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:31:34.428000+00:00",
+  "running_secs": 228,
+  "cost_usd": 0.32
+ },
+ {
+  "name": "e12-smoke-vllm",
+  "id": "6b16a71e544e98e3afe7c55b",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:31:34.476000+00:00",
+  "running_secs": 247,
+  "cost_usd": 0.34
+ },
+ {
+  "name": "e13-smoke-trainer",
+  "id": "6b16a7206189de81a1f441b8",
+  "stage": "ERROR",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:31:35.460000+00:00",
+  "running_secs": 222,
+  "cost_usd": 0.31
+ },
+ {
+  "name": "e13-smoke-vllm",
+  "id": "6b16a7206189de81a1f441b5",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:31:35.460000+00:00",
+  "running_secs": 227,
+  "cost_usd": 0.32
+ },
+ {
+  "name": "e12-smoke2-vllm",
+  "id": "6b16a8216189de81a1f44278",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:35:52.976000+00:00",
+  "running_secs": 650,
+  "cost_usd": 0.9
+ },
+ {
+  "name": "e13-smoke2-vllm",
+  "id": "6b16a822544e98e3afe7c5e6",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:35:58.803000+00:00",
+  "running_secs": 527,
+  "cost_usd": 0.73
+ },
+ {
+  "name": "e13-smoke2-trainer",
+  "id": "6b16a8226189de81a1f4427a",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:35:59.897000+00:00",
+  "running_secs": 522,
+  "cost_usd": 0.72
+ },
+ {
+  "name": "e12-smoke2-trainer",
+  "id": "6b16a821544e98e3afe7c5e4",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:36:05.426000+00:00",
+  "running_secs": 618,
+  "cost_usd": 0.86
+ },
+ {
+  "name": "e11-eval-ep2",
+  "id": "6b16a82f544e98e3afe7c5f1",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:36:16.474000+00:00",
+  "running_secs": 648,
+  "cost_usd": 0.9
+ },
+ {
+  "name": "e11-eval-ep3",
+  "id": "6b16a961544e98e3afe7c63d",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:41:12.692000+00:00",
+  "running_secs": 888,
+  "cost_usd": 1.23
+ },
+ {
+  "name": "e11-merge",
+  "id": "6b16ad236189de81a1f44849",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:57:13.867000+00:00",
+  "running_secs": 1153,
+  "cost_usd": 1.6
+ },
+ {
+  "name": "e13-smoke3-vllm",
+  "id": "6b16ad616189de81a1f448c8",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:58:16.338000+00:00",
+  "running_secs": 953,
+  "cost_usd": 1.32
+ },
+ {
+  "name": "e13-smoke3-trainer",
+  "id": "6b16ad61544e98e3afe7cb92",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:58:16.551000+00:00",
+  "running_secs": 943,
+  "cost_usd": 1.31
+ },
+ {
+  "name": "e12-vllm",
+  "id": "6b16adc06189de81a1f44980",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:59:52.458000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12-trainer",
+  "id": "6b16adc1544e98e3afe7cc63",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T12:59:53.465000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12b-vllm",
+  "id": "6b16b214544e98e3afe7d417",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T13:18:19.540000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12b-trainer",
+  "id": "6b16b214544e98e3afe7d420",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T13:18:19.923000+00:00",
+  "running_secs": 11382,
+  "cost_usd": 15.81
+ },
+ {
+  "name": "e13-trainer",
+  "id": "6b16b299544e98e3afe7d525",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T13:20:32.851000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e13-vllm",
+  "id": "6b16b2996189de81a1f4538d",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T13:20:33.460000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e13b-vllm",
+  "id": "6b16b7386189de81a1f4601f",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T13:40:14.963000+00:00",
+  "running_secs": 17394,
+  "cost_usd": 24.16
+ },
+ {
+  "name": "e13b-trainer",
+  "id": "6b16b7396189de81a1f46025",
+  "stage": "ERROR",
+  "flavor": "h200",
+  "started_at": "2026-12-07T13:40:16.711000+00:00",
+  "running_secs": 17393,
+  "cost_usd": 24.16
+ },
+ {
+  "name": "e12c-smoke-vllm",
+  "id": "6b16cb422d75eb8a069b27b2",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T15:05:46.224000+00:00",
+  "running_secs": 468,
+  "cost_usd": 0.65
+ },
+ {
+  "name": "e12c-smoke-trainer",
+  "id": "6b16cb422d75eb8a069b27b6",
+  "stage": "ERROR",
+  "flavor": "h200",
+  "started_at": "2026-12-07T15:05:46.400000+00:00",
+  "running_secs": 454,
+  "cost_usd": 0.63
+ },
+ {
+  "name": "e12c-smoke2-vllm",
+  "id": "6b16cdd0c52f69592717b607",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T15:16:45.865000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12c-smoke2-trainer",
+  "id": "6b16cdd02d75eb8a069b35e4",
+  "stage": "COMPLETED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T15:16:46.927000+00:00",
+  "running_secs": 488,
+  "cost_usd": 0.68
+ },
+ {
+  "name": "e12c-trainer",
+  "id": "6b16cffcc52f69592717bdeb",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T15:25:56.326000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12c-vllm",
+  "id": "6b16cffb2d75eb8a069b3dcc",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T15:25:56.326000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12j-smoke-vllm",
+  "id": "6b16fb40d4e4160c761b8e2a",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T18:30:31.183000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ },
+ {
+  "name": "e12j-smoke-trainer",
+  "id": "6b16fb40ee3e16bc21b02053",
+  "stage": "CANCELED",
+  "flavor": "h200",
+  "started_at": "2026-12-07T18:30:33.352000+00:00",
+  "running_secs": null,
+  "cost_usd": null
+ }
+]

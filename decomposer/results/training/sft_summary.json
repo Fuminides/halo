@@ -1,0 +1,41 @@
+{
+ "steps": 267,
+ "packed_train_sequences": 1423,
+ "packed_val_sequences": 83,
+ "train_runtime_s": 1113.0,
+ "train_loss_mean": 0.08179,
+ "job_start": "2026-12-07T12:21:27",
+ "job_end": "2026-12-07T12:40:52",
+ "epochs": [
+  {
+   "epoch": 1,
+   "logged_steps": 89,
+   "train_loss_first": 1.099,
+   "train_loss_last": 0.05386,
+   "train_loss_mean": 0.1752,
+   "eval_loss": 0.1825,
+   "eval_mean_token_accuracy": 0.957,
+   "seconds_to_eval": 365
+  },
+  {
+   "epoch": 2,
+   "logged_steps": 89,
+   "train_loss_first": 0.0561,
+   "train_loss_last": 0.0391,
+   "train_loss_mean": 0.0422,
+   "eval_loss": 0.2107,
+   "eval_mean_token_accuracy": 0.9534,
+   "seconds_to_eval": 370
+  },
+  {
+   "epoch": 3,
+   "logged_steps": 89,
+   "train_loss_first": 0.03275,
+   "train_loss_last": 0.02519,
+   "train_loss_mean": 0.028,
+   "eval_loss": 0.2308,
+   "eval_mean_token_accuracy": 0.9529,
+   "seconds_to_eval": 370
+  }
+ ]
+}

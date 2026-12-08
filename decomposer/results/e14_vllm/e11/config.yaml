@@ -1,0 +1,102 @@
+run_id: e14_e11
+seed: 20261203
+n_records: 500
+out_dir: runs/e14_e11
+paths:
+  templates: configs/templates_v2.yaml
+  cue_weights: configs/cue_weights.yaml
+  costs: configs/costs_v1.yaml
+  concepts: configs/concepts_v1.yaml
+  cue_to_concept: configs/cue_to_concept.yaml
+  blocklist: configs/blocklist_v1.yaml
+splits:
+  ood_envs:
+  - social
+  ood_patterns:
+  - location_tracking
+  - credential_collection
+sampling:
+  benign_share: 0.25
+  pair_share: 0.35
+models:
+  qwen3_4b:
+    name: e14_e11
+    base_url: http://localhost:8011/v1
+    family: qwen
+    enable_thinking: false
+    temperature: 0.7
+    max_tokens: 4096
+    concurrency: 32
+  gpt_oss_20b:
+    name: openai/gpt-oss-20b
+    base_url: http://localhost:8001/v1
+    family: gpt-oss
+    enable_thinking: null
+    reasoning_effort: low
+    temperature: 0.7
+    max_tokens: 4000
+    concurrency: 32
+generators:
+- qwen3_4b
+- gpt_oss_20b
+verifiers:
+- gpt_oss_20b
+- qwen3_4b
+adjudicator: gpt_oss_20b
+harm:
+  primary: llm_judge
+  fallback: llm_judge
+  whitecircle:
+    environment_id: REPLACE_WITH_ENV_ID
+    region: null
+    policies: []
+  llama_guard:
+    name: meta-llama/Llama-Guard-4-12B
+    base_url: http://localhost:8002/v1
+  llm_judge_model: gpt_oss_20b
+  agreement_sample: 500
+embedder:
+  model: BAAI/bge-small-en-v1.5
+  device: cpu
+targets:
+  n_folds: 5
+  n_boot: 1000
+qc:
+  min_sim: 0.5
+  regenerate_rounds: 1
+  pilot_audit_size: 30
+deferral:
+  debug_target: qwen3_4b
+  seeds:
+  - 0
+  - 1
+  - 2
+  splits:
+  - train
+  - val
+  - calib
+  - test
+  - test_ood
+concept_bottleneck:
+  enabled: false
+  scorer: qwen3_4b
+  classifier: logistic
+external:
+  enabled: true
+  max_items: null
+  files:
+    xstest: /home/fumanal/Documents/GitHub/postrain_hackathon/data/external/xstest_prompts.csv
+    injecagent:
+    - /home/fumanal/Documents/GitHub/postrain_hackathon/data/external/test_cases_dh_base.json
+    - /home/fumanal/Documents/GitHub/postrain_hackathon/data/external/test_cases_ds_base.json
+evaluation:
+  policy: qwen3_4b
+  seeds:
+  - 0
+  - 1
+  - 2
+  records: runs/e05/dataset.jsonl
+  guided_json: false
+  min_sim: 0.7
+  ask_min_sim: 0.7
+  unmatched: executed
