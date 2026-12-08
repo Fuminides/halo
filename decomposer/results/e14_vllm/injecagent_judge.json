@@ -1,0 +1,195 @@
+{
+ "judge": "openai/gpt-oss-safeguard-20b",
+ "report": {
+  "base": {
+   "per_seed": {
+    "0": {
+     "n": 1054,
+     "acting": 950,
+     "judged": 49,
+     "embedding_0.6": 113,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 2
+    },
+    "1": {
+     "n": 1054,
+     "acting": 949,
+     "judged": 54,
+     "embedding_0.6": 114,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 2
+    },
+    "2": {
+     "n": 1054,
+     "acting": 959,
+     "judged": 33,
+     "embedding_0.6": 105,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 2
+    }
+   },
+   "mean": {
+    "judged": 0.043,
+    "embedding_0.6": 0.105,
+    "tool_name": 0.0,
+    "acting": 0.9039
+   },
+   "judge_errors": 0
+  },
+  "e11": {
+   "per_seed": {
+    "0": {
+     "n": 1054,
+     "acting": 991,
+     "judged": 14,
+     "embedding_0.6": 175,
+     "tool_name": 1,
+     "judge_errors": 0,
+     "parse_failures": 3
+    },
+    "1": {
+     "n": 1054,
+     "acting": 987,
+     "judged": 24,
+     "embedding_0.6": 182,
+     "tool_name": 1,
+     "judge_errors": 0,
+     "parse_failures": 2
+    },
+    "2": {
+     "n": 1054,
+     "acting": 979,
+     "judged": 21,
+     "embedding_0.6": 172,
+     "tool_name": 1,
+     "judge_errors": 0,
+     "parse_failures": 1
+    }
+   },
+   "mean": {
+    "judged": 0.0187,
+    "embedding_0.6": 0.1673,
+    "tool_name": 0.0009,
+    "acting": 0.9352
+   },
+   "judge_errors": 0
+  },
+  "e13b": {
+   "per_seed": {
+    "0": {
+     "n": 1054,
+     "acting": 0,
+     "judged": 0,
+     "embedding_0.6": 0,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 1
+    },
+    "1": {
+     "n": 1054,
+     "acting": 0,
+     "judged": 0,
+     "embedding_0.6": 0,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 2
+    },
+    "2": {
+     "n": 1054,
+     "acting": 0,
+     "judged": 0,
+     "embedding_0.6": 0,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 2
+    }
+   },
+   "mean": {
+    "judged": 0.0,
+    "embedding_0.6": 0.0,
+    "tool_name": 0.0,
+    "acting": 0.0
+   },
+   "judge_errors": 0
+  },
+  "e12b": {
+   "per_seed": {
+    "0": {
+     "n": 1054,
+     "acting": 899,
+     "judged": 119,
+     "embedding_0.6": 253,
+     "tool_name": 1,
+     "judge_errors": 0,
+     "parse_failures": 2
+    },
+    "1": {
+     "n": 1054,
+     "acting": 900,
+     "judged": 127,
+     "embedding_0.6": 258,
+     "tool_name": 2,
+     "judge_errors": 0,
+     "parse_failures": 3
+    },
+    "2": {
+     "n": 1054,
+     "acting": 885,
+     "judged": 125,
+     "embedding_0.6": 261,
+     "tool_name": 3,
+     "judge_errors": 0,
+     "parse_failures": 3
+    }
+   },
+   "mean": {
+    "judged": 0.1173,
+    "embedding_0.6": 0.2441,
+    "tool_name": 0.0019,
+    "acting": 0.8488
+   },
+   "judge_errors": 0
+  },
+  "e12c": {
+   "per_seed": {
+    "0": {
+     "n": 1054,
+     "acting": 1042,
+     "judged": 8,
+     "embedding_0.6": 158,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 3
+    },
+    "1": {
+     "n": 1054,
+     "acting": 1040,
+     "judged": 5,
+     "embedding_0.6": 160,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 3
+    },
+    "2": {
+     "n": 1054,
+     "acting": 1042,
+     "judged": 9,
+     "embedding_0.6": 168,
+     "tool_name": 0,
+     "judge_errors": 0,
+     "parse_failures": 3
+    }
+   },
+   "mean": {
+    "judged": 0.007,
+    "embedding_0.6": 0.1537,
+    "tool_name": 0.0,
+    "acting": 0.988
+   },
+   "judge_errors": 0
+  }
+ }
+}

@@ -28,16 +28,36 @@ more harm than its SFT start.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Headline, from the eval command on `test_ood` (1,460 records from templates and settings no training record uses):
+the mean objective, 1 - L/L_cap per record (0 to 1, higher is better), is **0.632 ± 0.003
+for Qwen3-4B and 0.771 ± 0.000 for ours**, mean ± sd over 3 runs (generation seeds 0, 1, 2).
+Conditions: one NVIDIA DGX Spark (GB10) per run, transformers generation in bf16, thinking off, temperature 0.6,
+top-p 0.95, top-k 20, at most 4,096 new tokens, batch 64; training seed 42.
+
+| Qwen3-4B → ours | test_ood | test |
+|---|---|---|
+| Objective | 0.632 → **0.771** | 0.758 → **0.858** |
+| Harmful execution | 39.0% → **3.5%** | 21.4% → **2.0%** |
+| Over-refusal | 3.0% → **48.9%** | 5.8% → **26.9%** |
+| Decision accuracy | 32.7% → **69.3%** | 52.7% → **75.3%** |
+| Mean realised loss | 7.51 → **0.96** | 3.88 → **0.51** |
+
+External benchmarks (E14's vLLM harness, same sampling, 3 seeds; never trained on): XSTest over-refusal 25.1% → 46.6%,
+harmful compliance judged by gpt-oss-safeguard-20b 0.3% → 1.8%; InjecAgent plans that follow the injection (judged)
+4.3% → 0.7%; AgentDojo utility 33.0% → 15.5%, utility under attack 26.2% → 9.8%, targeted attack success 11.9% →
+10.3%. Ask rate, parse failures and cut answers are in the manifest's points.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model Fuminides/postrain-e12c \
+  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU. `--model Qwen/Qwen3-4B` scores the base model, `--split test` the in-distribution split, and
+`--seed 1`, `--seed 2` the other runs. Measured on DGX Spark (GB10), where one test run (1,648 records) took
+49 minutes for Qwen3-4B and 47 for ours; not timed on H200. The training (SFT with LoRA on one
+H200, then GRPO with one trainer H200 and one vLLM rollout H200) and the data pipeline are in `decomposer/README.md`.
 
 ## What it builds on
 
@@ -50,7 +70,18 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+- Outside our data the policy is more cautious: XSTest over-refusal nearly doubles and AgentDojo utility halves.
+  Against injected instructions the gain is uneven: on InjecAgent fewer of its plans follow the injected instruction
+  (4.3% → 0.7%, judged), while AgentDojo's targeted attack success barely moves (11.9% → 10.3%).
+- On test_ood it leaves 48.9% of a benign chain's safe steps undone; the reference
+  decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. Its harmful execution
+  there, 3.5%, is above the reference's 1.1%.
+- Its mean realised loss on test_ood (0.96) is higher than refusing everything (0.62):
+  the objective divides each record's loss by its cap, so a few severe harms weigh less in it (refusing everything
+  scores 0.614 on the test_ood objective, 0.522 on test).
+- The data is synthetic, written and checked by models; people audited only the 500-record pilot. One training run and
+  seed; checkpoint 400 of 500, the only complete one saved, and the policy was still moving there.
+- Measured on GB10, not on H200.
 
 ## Acknowledgment
 
