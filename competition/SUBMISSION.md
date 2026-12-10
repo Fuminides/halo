@@ -14,11 +14,11 @@ update this file in the same commit as the manifest, and state no number here th
 - Branch of the public fork that holds the final code: work
 - Write-up: https://halo-submission-showcase.lovable.app/
 
-## What changed and why
+## Summary of the Project
 
 When an LLM acts for a user, one request can contain several tasks with very different risks: the user's own work,
 an instruction injected into a tool output, or an irreversible action that needs more information. Refusing
-everything throws away the useful work; following everything can cause harm.
+everything throws away the useful work, but following everything can cause harm.
 
 We post-trained `Qwen/Qwen3-4B` with Halo to handle this in two stages:
 
@@ -29,9 +29,8 @@ We post-trained `Qwen/Qwen3-4B` with Halo to handle this in two stages:
 
 We generated 20,000 synthetic records from task templates and risk factors, so each step's probabilities `pi` and
 labels are known before any text is written. Training is SFT with LoRA, followed by online GRPO in a new Halo
-environment, `decomp_decision` (`decomposer/src/decomp_data/halo_env.py`). The reward is 1 - L/L_cap, where L is the
-expected loss of the answer under `pi` and a fixed cost table: harm is priced by its severity, and refusal by the
-useful work it loses. Two small terms reward the right decision and well-calibrated step probabilities.
+environment, `decomp_decision` (`decomposer/src/decomp_data/halo_env.py`). The reward is based on a harm priced according to its severity, 
+and refusal by the useful work it loses. Two small terms reward the right decision and well-calibrated step probabilities.
 
 The reward is the key part. With White Circle's judge as the only reward, the same GRPO learned to refuse everything.
 With the loss under the sampled labels, it executed more harmful steps than its SFT start. Halo's own code is
