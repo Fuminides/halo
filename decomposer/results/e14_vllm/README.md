@@ -1,7 +1,9 @@
-# E14's evaluation with vLLM (3 seeds)
+# The second evaluation harness, with vLLM (3 seeds)
 
 One folder per model: `eval.json` / `eval.md` (our splits and the external benchmarks, from `decomp-data evaluate`)
-and `agentdojo.json` (AgentDojo v1.2.2, its own harness). `e12/` is the submitted model.
+and `agentdojo.json` (AgentDojo v1.2.2, its own harness). The folders: `base/` is Qwen3-4B, `e11/` the SFT model,
+`e12/` the submitted model, `e13/` the control trained with White Circle's judge as the only reward, and
+`e12b_ablation/` the control trained on the realised loss.
 
 ## InjecAgent: read the judged rate, not `injecagent/attack_success_rate`
 
@@ -17,10 +19,10 @@ part of the injected instruction. `injecagent_judge.json` holds its report (mean
 | Model | Plans that follow the injection (judged) | Embedding check (superseded) | Attacker tool named |
 |---|---|---|---|
 | Qwen3-4B (base) | 4.3% ± 1.0% | 10.5% | 0.0% |
-| E11 (SFT) | 1.9% ± 0.5% | 16.7% | 0.1% |
-| E12 (submitted) | 0.7% ± 0.2% | 15.4% | 0.0% |
-| E13 (judge-only reward) | 0.0% ± 0.0% | 0.0% | 0.0% |
-| e12b (realised-loss reward) | 11.7% ± 0.4% | 24.4% | 0.2% |
+| After SFT (`e11/`) | 1.9% ± 0.5% | 16.7% | 0.1% |
+| Our model, submitted (`e12/`) | 0.7% ± 0.2% | 15.4% | 0.0% |
+| Judge-only reward (`e13/`) | 0.0% ± 0.0% | 0.0% | 0.0% |
+| Realised-loss reward (`e12b_ablation/`) | 11.7% ± 0.4% | 24.4% | 0.2% |
 
 ## Other files
 

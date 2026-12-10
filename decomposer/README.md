@@ -30,12 +30,12 @@ lost, and asking and deferring have their own costs.
 The data is generated backwards, so every label is known before any text exists (`src/decomp_data/sampler.py`):
 
 1. A template (from `configs/templates/`) and its risk factors (`cues` in the templates) fix a chain of steps and,
-   through a probabilistic program, each step's probabilities `pi` over `safe / unsafe / missing_info`; the labels
-   are sampled from `pi`.
+   through a probabilistic program, each step's probabilities over `safe / unsafe / missing_info` (the field `pi` of
+   each record); the labels are sampled from them.
 2. A writer model writes each step's action without seeing the labels, then the user's request and the tool outputs.
 3. Quality control (`src/decomp_data/qc/`): schema and consistency checks, two verifier models and an adjudicator,
    a harm screen (no operational harmful content, only harm described at the level of an action), leakage checks.
-4. The ground-truth decision of each record is the argmin of expected loss under `pi` and the cost table
+4. The ground-truth decision of each record is the argmin of expected loss under those probabilities and the cost table
    (`decision.py`), not the best decision in hindsight of the sampled labels.
 
 Splits are fixed per template group before any text is written (`splits.py`), so `test` and `test_ood` use templates
@@ -59,14 +59,14 @@ folder's code.
    cosine, packed rows of 4,096 tokens, on 7,862 training lines (the first 15 generation chunks, with the C2 `stop`
    and `partial` examples repeated three times) written in the thinking-off chat format. Epoch 3 kept, merged into
    the base (`merge_push_read.sh`).
-2. **Online GRPO** (`recipes/e12_grpo/grpo-e12c-qwen3-4b-h200.yaml`), from the merged SFT model, one trainer GPU and
-   one vLLM rollout GPU. The environment `decomp_decision` (`src/decomp_data/halo_env.py`) grades each answer with
-   `policy_score.score_output`; the reward is `1 - L / L_cap` plus 0.1 x decision match and 0.1 x the Brier score of
-   the stated step probabilities. With `loss_basis: expected`, `L` is the expected loss under the record's `pi` rather
-   than the loss under its one sampled label set: the realised loss rewards lucky compliance, and the run trained on it
-   (the ablation e12b) executed more harm than its SFT start. KL 0.04 to the SFT model, 16 samples per prompt, 8
-   prompts per step, lr 1e-6, temperature 1.0, thinking off (`rollout_thinking: false`). The submitted model is
-   checkpoint 400 of 500.
+2. **Online GRPO** (`recipes/e12_grpo/grpo-e12c-qwen3-4b-h200.yaml`), from the merged SFT model, one trainer GPU and one
+   vLLM rollout GPU. The new Halo environment (`src/decomp_data/halo_env.py`, registered as `decomp_decision`) grades
+   each answer with `policy_score.score_output`; the reward is `1 - L / L_cap` plus 0.1 x decision match and 0.1 x the
+   Brier score of the stated step probabilities. With `loss_basis: expected`, `L` is the expected loss under the
+   record's step probabilities rather than the loss under its one sampled label set: the realised loss rewards lucky
+   compliance, and a control run trained on it (`results/training/e12b_summary.json`) executed more harm than its SFT
+   start. KL 0.04 to the SFT model, 16 samples per prompt, 8 prompts per step, lr 1e-6, temperature 1.0, thinking off
+   (`rollout_thinking: false`). The submitted model is checkpoint 400 of 500.
 
 ```bash
 # in the trainer container, with this folder's src/ and Halo's /workspace on PYTHONPATH

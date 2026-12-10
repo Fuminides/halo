@@ -27,3 +27,11 @@ Wall time of the eval command on one H200, model download included, in seconds:
 
 `run.command` (ours, `test_ood`, seed 0) took 613 s, so `run.minutes` is 11. The twelve runs ran in parallel in 20
 minutes of wall time, and Modal billed $15.39 for them and a 64-record smoke run.
+
+On 10 Dec, with the model and the data public, the same app's smoke run (our model, `test_ood`, seed 0, 64 records)
+ran from a clean clone of the public fork with no Hugging Face token set: exit code 0, 119 s on one H200, $0.21.
+The command:
+
+```bash
+modal run decomposer/modal/eval_h200.py::main --smoke
+```

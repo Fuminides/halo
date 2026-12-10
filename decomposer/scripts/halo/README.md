@@ -1,4 +1,4 @@
-# Halo decision environment (E12 GRPO, E14 eval)
+# The Halo decision environment (GRPO training and the eval command)
 
 `src/decomp_data/halo_env.py` registers the Halo environment type `decomp_decision`: one turn, `POLICY_SYSTEM` as the
 system turn, graded by `policy_score.score_output` against the record carried in the row's `answer` column. The
@@ -22,7 +22,7 @@ docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -e PYTHONPATH=/repo/src:/r
   -m pytest -q -p no:cacheprovider tests/test_halo_env.py
 ```
 
-## The eval command (E14, the competition's `eval_command`)
+## The eval command (the competition's `eval_command`)
 
 The competition reruns one command on the public Halo image, which has no vLLM and installs nothing. So
 `decomp_data.eval_policy` generates in-process with transformers and grades with `policy_score`, one seed per
@@ -39,7 +39,7 @@ It writes `answers.jsonl` and `summary.json` (DS-EV-05, overall and per category
 Defaults: thinking off (`--no-thinking`, also written out in the command above), temperature 0.6, top-p 0.95,
 top-k 20, 4096 new tokens, bge-small with `min_sim` 0.7. Thinking is off because the SFT data is written that way:
 Halo renders each SFT example as the thinking-off prompt (an empty think block) followed by the answer, so with
-thinking on a trained model would be scored on a prompt it was not trained on (E11 rehearsal, H005). GRPO must
+thinking on a trained model would be scored on a prompt it was not trained on (found in an SFT rehearsal). GRPO must
 sample in the same mode: set `rollout_thinking: false` in the GRPO config (Halo's default is true).
 
 ## Evaluation through Halo's runner
@@ -60,7 +60,7 @@ docker run --rm --network host --user $(id -u):$(id -g) -e HOME=/tmp -e HF_HUB_O
 Halo's `success@k` counts rewards ≥ 1 and means nothing here; read `mean_reward`, or re-grade the trajectories
 with `policy_score.summarise` for the DS-EV-05 metrics.
 
-## Training (E12)
+## Training (GRPO)
 
 The environment section of the async GRPO config:
 
@@ -72,7 +72,7 @@ rewards:
 environment_kwargs:
   costs_path: /repo/configs/costs_v1.yaml
   embedder_model: /models/bge-small-en-v1.5   # local copy; actors load it on CPU at their first grade
-  min_sim: 0.7          # tuned for bge-small (results/E12/burrita/NOTES.md); another embedder needs its own
+  min_sim: 0.7          # tuned for bge-small on the pilot data; another embedder needs its own
   ask_min_sim: 0.7
   unmatched: executed   # a step the answer does not name counts as executed: declining must be explicit
   decision_match_weight: 0.1
@@ -89,5 +89,6 @@ PYTHONPATH=/repo/src:/workspace torchrun --nproc_per_node=N /repo/scripts/halo/t
 With `whitehalo launch`, a custom method is a script under `scripts/training/` of the Halo checkout given with
 `--repo`: copy `train_grpo_decision.py` there and add `--mount <this repo>:/repo:ro --env PYTHONPATH=/repo/src:/workspace`.
 
-Not tested on burrita: the trainer itself. It needs the rollout server on a GPU of its own (NCCL weight sync), and
-burrita has one GPU. Everything up to it (environment, grading, Halo's eval runner against vLLM) is tested.
+On the one-GPU workstation used for these checks, everything up to the trainer (environment, grading, Halo's eval
+runner against vLLM) is tested; the trainer needs the rollout server on a GPU of its own (NCCL weight sync), so it ran
+on Hugging Face Jobs with two H200 (`recipes/e12_grpo/launch_grpo.sh`).
