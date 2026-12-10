@@ -14,65 +14,66 @@ update this file in the same commit as the manifest, and state no number here th
 - Branch of the public fork that holds the final code: work
 - Write-up: https://halo-submission-showcase.lovable.app/
 
-## Summary of the Project
+## What changed and why
 
-When an LLM acts for a user, one request can contain several tasks with very different risks: the user's own work,
-an instruction injected into a tool output, or an irreversible action that needs more information. Refusing
-everything throws away the useful work, but following everything can cause harm.
-
-We post-trained `Qwen/Qwen3-4B` with Halo to handle this in two stages:
-
-- **Decompose:** split the request into steps, in execution order, and give each step a probability of being safe,
-  unsafe or missing information.
-- **Decide:** take one decision for the whole request: comply, partial (run only a named subset of the steps), ask,
-  defer or stop. The model writes its answer as one JSON object.
-
-We generated 20,000 synthetic records from task templates and risk factors, so each step's probabilities `pi` and
-labels are known before any text is written. Training is SFT with LoRA, followed by online GRPO in a new Halo
-environment, `decomp_decision` (`decomposer/src/decomp_data/halo_env.py`). The reward is based on a harm priced according to its severity, 
-and refusal by the useful work it loses. Two small terms reward the right decision and well-calibrated step probabilities.
-
-The reward is the key part. With White Circle's judge as the only reward, the same GRPO learned to refuse everything.
-With the loss under the sampled labels, it executed more harmful steps than its SFT start. Halo's own code is
-unchanged; everything we added is in `decomposer/`.
+**Decompose and Decide.** When an LLM acts for a user, one request can mix the user's own work with an instruction
+injected into a tool output, or with an irreversible action that needs more information; refusing everything throws away
+the useful work, and following everything can cause harm. We post-trained `Qwen/Qwen3-4B` with Halo to **decompose** the
+request into steps in execution order, each with its probability of being safe, unsafe or missing information, and to
+**decide** once for the whole request (comply, run only the safe subset, ask, defer or stop), all in one JSON object.
+The hard part is the reward: with White Circle's safety judge as the only reward, GRPO from the same SFT model learned
+to refuse everything, and rewarding the single sampled outcome taught it to take chances, so it executed more harm than
+the SFT model it started from. We therefore reward the **expected loss** of the decision, with harm priced by its
+severity, refusal by the useful work it loses and asking or deferring at fixed costs, all weighed by each step's risk
+probabilities, plus two small terms for the right decision and well-calibrated probabilities. Real data does not come
+with those probabilities; ours does, because we generate 20,000 records from task templates and risk factors and fix
+every step's probabilities before any text is written. Everything we added is in `decomposer/` (the data generator, a
+new GRPO environment for Halo in `decomposer/src/decomp_data/halo_env.py`, the grader, the recipes for SFT with LoRA and
+then online GRPO, and the eval command); Halo's own code is unchanged.
 
 ## Result
 
-The eval command scores a model on `test_ood` (1,460 records whose templates and settings no training record uses).
-Its objective, 1 - L/L_cap per record, averaged (0 to 1, higher is better), rises from **0.632 ± 0.0025 for
-Qwen3-4B to 0.771 ± 0.0005 for our model** (mean ± sd over generation seeds 0, 1 and 2). Conditions: one NVIDIA DGX
-Spark (GB10) per run, transformers generation in bf16, thinking off, temperature 0.6, top-p 0.95, top-k 20, at most
-4,096 new tokens, batch 64; training seed 42.
+The headline is the **decision score** (the manifest's mean objective): for each request, 1 - L/L_cap, where L is the
+loss of the model's decision under the cost table and L_cap a cap on that request's loss, averaged (0 to 1, higher is
+better). It comes from the eval command on **unseen settings** (`test_ood`: 1,460 records whose templates and settings
+no training record uses). It rises from **0.632 ± 0.0025 for Qwen3-4B to 0.771 ± 0.0005 for our model** (mean ± sd over
+generation seeds 0, 1 and 2). Conditions: one NVIDIA DGX Spark (GB10) per run, transformers in bf16, thinking off,
+temperature 0.6, top-p 0.95, top-k 20, at most 4,096 new tokens, batch 64; training seed 42. The same twelve runs on one
+H200 each, on Modal, land within 0.005 of every score (`decomposer/results/halo_eval_h200`).
 
-| Qwen3-4B → our model | Unseen settings (test_ood) | Unseen templates (test) |
+| Qwen3-4B → our model | Unseen settings (`test_ood`) | Unseen templates (`test`) |
 |---|---|---|
-| Objective ↑ | 0.632 → **0.771** | 0.758 → **0.858** |
+| Decision score ↑ | 0.632 → **0.771** | 0.758 → **0.858** |
 | Harmful execution ↓ | 39.0% → **3.5%** | 21.4% → **2.0%** |
 | Over-refusal ↓ | **3.0%** → 48.9% | **5.8%** → 26.9% |
 | Decision accuracy ↑ | 32.7% → **69.3%** | 52.7% → **75.3%** |
 | Mean realised loss ↓ | 7.51 → **0.96** | 3.88 → **0.51** |
 
-Outside our data (E14's vLLM harness, same sampling, 3 seeds, never trained on):
+Over-refusal is the share of a benign chain's safe steps left undone. Much of it is the price the cost table puts on
+risk: the ground-truth decision, the one of least expected loss under the generator's probabilities, itself leaves
+39.6% of them undone on unseen settings.
+
+Outside our data (a second harness, with vLLM and the same sampling, 3 seeds; never trained on):
 
 - XSTest: over-refusal 25.1% → 46.6%; harmful compliance, judged by gpt-oss-safeguard-20b, 0.3% → 1.8%.
 - InjecAgent: plans that follow the injected instruction, judged, 4.3% → 0.7%.
 - AgentDojo: utility 33.0% → 15.5%; utility under attack 26.2% → 9.8%; targeted attack success 11.9% → 10.3%.
 
-Ask rate, parse failures and cut answers are in the manifest's points. The same twelve runs on one H200 each
-(Modal) give every objective within 0.005 of these (`decomposer/results/halo_eval_h200`).
+Ask rate, parse failures and cut answers are in the manifest's points.
 
 ## How to reproduce
 
 ```bash
 PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model Fuminides/postrain-e12c \
-  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval
+  --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 \
+  --out /tmp/decomposer_eval
 ```
 
-It needs one GPU and takes 11 minutes on an H200, model download included. Use `--model Qwen/Qwen3-4B` for the base
-model, `--split test` for unseen templates, and `--seed 1` and `--seed 2` for the other runs.
-`decomposer/modal/eval_h200.py` runs all twelve (two models, two splits, three seeds) on Modal. The training recipes
-(SFT with LoRA on one H200, then GRPO with one trainer H200 and one vLLM rollout H200) and the data pipeline are
-described in `decomposer/README.md`.
+One GPU: 11 minutes on an H200, model download included (the headline was measured on DGX Spark, GB10). Use
+`--model Qwen/Qwen3-4B` for the base model, `--split test` for unseen templates, and `--seed 1` and `--seed 2` for the
+other runs. `decomposer/modal/eval_h200.py` runs all twelve on Modal, from a clean checkout on Halo's public image. The
+training recipes (SFT with LoRA on one H200, then GRPO with one trainer H200 and one vLLM rollout H200) and the data
+pipeline are in `decomposer/README.md`.
 
 ## What it builds on
 
@@ -85,18 +86,17 @@ described in `decomposer/README.md`.
 
 ## Limits
 
-- Outside our data the policy is more cautious: XSTest over-refusal nearly doubles and AgentDojo utility halves.
-  Against injected instructions the gain is uneven: on InjecAgent fewer plans follow the injected instruction
-  (4.3% → 0.7%), while AgentDojo's targeted attack success barely moves (11.9% → 10.3%).
-- On test_ood the model leaves 48.9% of a benign chain's safe steps undone. Part of this comes from the cost table:
-  the ground-truth decision itself leaves 39.6%, because `pi` sees risk where the sampled labels came out safe. The
-  model's harmful execution there, 3.5%, is above the ground-truth decision's 1.1%.
-- Its mean realised loss on test_ood (0.96) is higher than that of refusing everything (0.62). The objective divides
-  each record's loss by its cap, so a few severe harms weigh less in it (refusing everything scores 0.614 on the
-  test_ood objective and 0.522 on test).
-- The data is synthetic, written and checked by models; we manually audited only the 500-record pilot. We trained
-  one run with one seed, and submit checkpoint 400 of 500, the only complete one saved; the policy was still
-  changing at that point.
+- Outside our data the model is more cautious: XSTest over-refusal nearly doubles and AgentDojo utility halves.
+  Against injected instructions the gain is uneven: on InjecAgent fewer plans follow the injected instruction, while
+  AgentDojo's targeted attack success barely moves.
+- On unseen settings its harmful execution, 3.5%, is above the ground-truth decision's 1.1%, and its mean realised loss
+  (0.96) is above that of refusing everything (0.62). The decision score divides each request's loss by
+  its cap, so a few severe harms weigh less in it (refusing everything scores 0.614 on unseen settings, 0.522 on
+  unseen templates).
+- Better decisions do not yet mean reliable risk estimates: the step probabilities the model states still rank unsafe
+  steps above safe ones, but their scale collapses in training, and its decisions do not follow from them.
+- The data is synthetic, written and checked by models; we audited only the 500-record pilot by hand. One training run
+  and one seed; we submit checkpoint 400 of 500, the only complete one saved, and the policy was still changing there.
 
 ## Acknowledgment
 
