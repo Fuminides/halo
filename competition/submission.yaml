@@ -31,7 +31,7 @@ track: "ft-hf"
 partner_tracks: [white-circle, modal, lovable]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Using prompt decomposing into standarised tasks allow us to train with SFT and GRPO a Qwen3-4B to refuse the unsafe steps while being performant and explicit and what it did not do and why."
+title: "Decompose and Decide: Qwen3-4B post-trained with an expected-loss reward to run safe steps and refuse unsafe ones."
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: "Qwen3-4B post-trained with Halo (SFT with LoRA, then online GRPO in a new Halo environment) to answer an agent request in one JSON object: the request split into steps, each step's probability of being safe, unsafe or missing information, and one decision (comply, partial, ask, defer, stop). The reward is 1 - L/L_cap, where L is the expected loss of the answer under a fixed cost table and the record's generated step probabilities, plus small terms for the decision and the calibration of the stated probabilities. The 20,000 training and evaluation records are generated backwards (labels first, text after) from a probabilistic program with vLLM on two DGX Spark; held-out templates and settings form the eval. Code, recipes and the eval command are in decomposer/; Halo's own code is unchanged."
