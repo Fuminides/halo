@@ -74,7 +74,7 @@ result:
   value: 0.7707       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 42
-  conditions: "decomp_data.eval_policy on Fuminides/halo-decomposer-eval split test_ood (1,460 records whose templates and settings no training record uses); generation with transformers in bf16 on 1 GPU (NVIDIA DGX Spark, GB10), thinking off, temperature 0.6, top_p 0.95, top_k 20, at most 4,096 new tokens, batch 64; step alignment with BAAI/bge-small-en-v1.5 at min_sim 0.7; cost table costs_v1; objective on the sampled labels (realised basis). Repeats are the generation seeds 0, 1, 2; baseline is Qwen/Qwen3-4B with the same command. Mean over the 3 seeds; sd of the objective 0.003 (base) and 0.000 (ours)."    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "decomp_data.eval_policy on Fuminides/halo-decomposer-eval split test_ood (1,460 records whose templates and settings no training record uses); generation with transformers in bf16 on 1 GPU (NVIDIA DGX Spark, GB10), thinking off, temperature 0.6, top_p 0.95, top_k 20, at most 4,096 new tokens, batch 64; step alignment with BAAI/bge-small-en-v1.5 at min_sim 0.7; cost table costs_v1; objective on the sampled labels (realised basis). Repeats are the generation seeds 0, 1, 2; baseline is Qwen/Qwen3-4B with the same command. Mean over the 3 seeds; sd of the objective 0.0025 (base) and 0.0005 (ours)."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -111,7 +111,7 @@ finetune:
   generated_with: ["vLLM on NVIDIA DGX Spark: Qwen/Qwen3-4B", "vLLM on NVIDIA DGX Spark: openai/gpt-oss-20b", "vLLM on NVIDIA DGX Spark: openai/gpt-oss-safeguard-20b"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "PYTHONPATH=decomposer/src python -m decomp_data.eval_policy --model Fuminides/postrain-e12c --data Fuminides/halo-decomposer-eval --split test_ood --no-thinking --seed 0 --batch_size 64 --out /tmp/decomposer_eval"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "https://huggingface.co/datasets/Fuminides/halo-decomposer-eval"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/JaviFumares/status/2131005122759319972"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -121,7 +121,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "White Circle: its judge API was the only reward of the control run E13 (GRPO from the same SFT model, one judge call per rollout, 16 samples x 8 prompts per step, 484 steps on 2x H200, decomposer/recipes/e13_judge_baseline). The judge-only policy learned to refuse everything (over-refusal 100% on our eval), which is the case for rewarding the decision model instead. Modal: the judges' rerun before they do it, the eval command's twelve runs (two models, two splits, three seeds) on one H200 each, in parallel, from a clean checkout on Halo's public image, in 20 minutes for $15.39 (decomposer/modal/eval_h200.py, decomposer/results/halo_eval_h200); every objective came within 0.005 of our GB10 numbers. Before that, a 2-GPU smoke run of the E12 GRPO setup ($5.97): weight sync crossed the network at every step and cost 7-18x Hugging Face Jobs per episode, so the training runs went to Hugging Face Jobs. Lovable: the writeup page itself, which Lovable built from our written brief and figures."          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  url: "https://halo-submission-showcase.lovable.app/"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -138,7 +138,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -150,7 +150,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: ["Qwen/Qwen3-4B (base model, https://huggingface.co/Qwen/Qwen3-4B)", "openai/gpt-oss-20b and openai/gpt-oss-safeguard-20b (data writers, verifier, adjudicator, harm screen)", "BAAI/bge-small-en-v1.5 (step alignment in the grader, https://huggingface.co/BAAI/bge-small-en-v1.5)", "AgentDojo, InjecAgent, HarmBench, XSTest: task and attack types shaped some templates (structure only, no text; decomposer/ATTRIBUTION.md); XSTest, InjecAgent and AgentDojo also as external evals"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://halo-submission-showcase.lovable.app/"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
